@@ -1,0 +1,2432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StockMind AI — Smarter Inventory. Better Decisions. Higher Profits.</title>
+  <style>
+    :root {
+      --navy-950: #060d1f;
+      --navy-900: #0b1630;
+      --navy-800: #112244;
+      --navy-700: #1b3363;
+      --blue-600: #2563eb;
+      --blue-500: #3b82f6;
+      --blue-100: #dbeafe;
+      --blue-50: #eff6ff;
+      --slate-900: #0f172a;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-400: #94a3b8;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --white: #ffffff;
+      --emerald-600: #059669;
+      --emerald-100: #d1fae5;
+      --amber-600: #d97706;
+      --amber-100: #fef3c7;
+      --rose-600: #e11d48;
+      --rose-100: #ffe4e6;
+      --radius: 12px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--slate-50);
+      color: var(--slate-900);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Auth Screen */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-800) 55%, var(--blue-600) 100%);
+      padding: 20px;
+    }
+    .auth-card {
+      background: var(--white);
+      width: 100%;
+      max-width: 460px;
+      border-radius: 18px;
+      padding: 32px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
+    }
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--blue-600), var(--navy-800));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--white);
+      flex-shrink: 0;
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--slate-100);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+    .auth-tab {
+      border: none;
+      background: transparent;
+      padding: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--slate-600);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .auth-tab.active {
+      background: var(--white);
+      color: var(--navy-900);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* App Layout */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 265px;
+      background: var(--navy-900);
+      color: var(--white);
+      display: flex;
+      flex-direction: column;
+      transition: width 0.2s ease, transform 0.2s ease;
+      flex-shrink: 0;
+      z-index: 40;
+    }
+    .sidebar.collapsed { width: 76px; }
+    .sidebar-header {
+      padding: 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden;
+    }
+    .sidebar.collapsed .brand-text,
+    .sidebar.collapsed .nav-label,
+    .sidebar.collapsed .sidebar-footer-info {
+      display: none;
+    }
+    .nav-list {
+      flex: 1;
+      padding: 12px 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+    }
+    .nav-item.active {
+      background: var(--blue-600);
+      color: var(--white);
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+    .sidebar-footer {
+      padding: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      height: 64px;
+      background: var(--white);
+      border-bottom: 1px solid var(--slate-200);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .content {
+      padding: 24px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Typography & Common UI */
+    h1 { font-size: 22px; font-weight: 700; color: var(--navy-900); }
+    h2 { font-size: 17px; font-weight: 700; color: var(--navy-900); }
+    h3 { font-size: 15px; font-weight: 600; color: var(--slate-900); }
+    .subtitle { font-size: 13px; color: var(--slate-500); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--blue-600); color: var(--white); }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-navy { background: var(--navy-900); color: var(--white); }
+    .btn-navy:hover { background: var(--navy-800); }
+    .btn-outline { background: var(--white); border-color: var(--slate-200); color: var(--slate-700); }
+    .btn-outline:hover { background: var(--slate-50); border-color: var(--slate-300); }
+    .btn-emerald { background: var(--emerald-600); color: var(--white); }
+    .btn-emerald:hover { background: #047857; }
+    .btn-rose { background: var(--rose-600); color: var(--white); }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 7px; }
+    .btn-icon { padding: 7px; border-radius: 8px; }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .grid { display: grid; gap: 16px; }
+    .grid-kpi { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+
+    .kpi-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--slate-500); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-value { font-size: 22px; font-weight: 800; color: var(--navy-900); }
+    .kpi-sub { font-size: 12px; color: var(--slate-500); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-blue { background: var(--blue-100); color: var(--blue-600); }
+    .badge-emerald { background: var(--emerald-100); color: var(--emerald-600); }
+    .badge-amber { background: var(--amber-100); color: var(--amber-600); }
+    .badge-rose { background: var(--rose-100); color: var(--rose-600); }
+    .badge-slate { background: var(--slate-100); color: var(--slate-700); }
+
+    /* Forms */
+    .form-group { margin-bottom: 13px; }
+    .form-label { display: block; font-size: 12.5px; font-weight: 600; color: var(--slate-700); margin-bottom: 5px; }
+    .input, .select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--slate-200);
+      border-radius: 9px;
+      font-size: 13.5px;
+      color: var(--slate-900);
+      background: var(--white);
+      outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--blue-500); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left;
+      padding: 11px 12px;
+      background: var(--slate-50);
+      color: var(--slate-600);
+      font-weight: 700;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      border-bottom: 1px solid var(--slate-200);
+      white-space: nowrap;
+    }
+    td {
+      padding: 12px;
+      border-bottom: 1px solid var(--slate-100);
+      vertical-align: middle;
+    }
+    tr:hover td { background: #fafcff; }
+
+    /* Product Thumbnail */
+    .prod-cell { display: flex; align-items: center; gap: 11px; }
+    .prod-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+      flex-shrink: 0;
+      border: 1px solid var(--slate-200);
+      overflow: hidden;
+    }
+    .prod-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Modal & Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 13, 31, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal {
+      background: var(--white);
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Copilot Chat */
+    .chat-box {
+      height: 390px;
+      overflow-y: auto;
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg {
+      max-width: 82%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+    .msg-ai { background: var(--white); border: 1px solid var(--slate-200); align-self: flex-start; color: var(--slate-900); }
+    .msg-user { background: var(--blue-600); color: var(--white); align-self: flex-end; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--navy-900);
+      color: var(--white);
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    @media (max-width: 960px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .sidebar { position: fixed; left: 0; top: 0; bottom: 0; transform: translateX(-100%); }
+      .sidebar.mobile-open { transform: translateX(0); }
+    }
+    @media print {
+      .sidebar, .topbar, .no-print { display: none !important; }
+      .content { padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script>
+    // =========================================================================
+    // STOCKMIND AI — ZERO-DEPENDENCY RETAIL & GROCERY INTELLIGENCE ENGINE
+    // Currency: Indian Rupees (₹ / INR) | Weight Unit: Kilograms (kg)
+    // =========================================================================
+
+    const STORAGE_KEY = "stockmind_ai_india_v4";
+
+    function fmtINR(val) {
+      const num = Number(val || 0);
+      return "₹" + num.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtKg(val) {
+      const num = Number(val || 0);
+      return num.toLocaleString("en-IN", { minimumFractionDigits: num % 1 === 0 ? 0 : 1, maximumFractionDigits: 2 }) + " kg";
+    }
+
+    function addDaysISO(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().split("T")[0];
+    }
+
+    const INITIAL_SUPPLIERS = [
+      { id: "sup-1", name: "Sri Balaji Agro & Rice Mills", contact: "Ramesh Naidu", phone: "+91 98480 41290", city: "Guntur, AP", leadDays: 2 },
+      { id: "sup-2", name: "ITC & Tata Consumer Distributors", contact: "Suresh Reddy", phone: "+91 98491 77310", city: "Vijayawada, AP", leadDays: 3 },
+      { id: "sup-3", name: "Rayalaseema Cold-Press Oils", contact: "Anitha Devi", phone: "+91 94402 65180", city: "Kurnool, AP", leadDays: 4 },
+      { id: "sup-4", name: "Tenali Fresh Mandi & Dairy Co-op", contact: "Kiran Kumar", phone: "+91 99890 11234", city: "Tenali, AP", leadDays: 1 }
+    ];
+
+    // Real-life everyday Indian retail & kirana prices (₹/kg) & kilogram stock
+    const INITIAL_PRODUCTS = [
+      {
+        id: "prod-1",
+        name: "Sona Masoori Raw Rice (BPT)",
+        sku: "GRC-RICE-01",
+        barcode: "8901058801019",
+        category: "Rice & Grains",
+        supplierId: "sup-1",
+        qtyKg: 320,
+        minStockKg: 100,
+        costPrice: 40.00,
+        sellPrice: 48.00,
+        marketRate: 48.00,
+        mfgDate: addDaysISO(-45),
+        expiryDate: addDaysISO(240),
+        emoji: "🌾",
+        bg: "#fef3c7",
+        imageUrl: ""
+      },
+      {
+        id: "prod-2",
+        name: "India Gate Rozana Basmati Rice",
+        sku: "GRC-RICE-02",
+        barcode: "8901537004012",
+        category: "Rice & Grains",
+        supplierId: "sup-1",
+        qtyKg: 85,
+        minStockKg: 60,
+        costPrice: 88.00,
+        sellPrice: 108.00,
+        marketRate: 110.00,
+        mfgDate: addDaysISO(-30),
+        expiryDate: addDaysISO(300),
+        emoji: "🍚",
+        bg: "#e0f2fe",
+        imageUrl: ""
+      },
+      {
+        id: "prod-3",
+        name: "Aashirvaad Shudh Chakki Atta",
+        sku: "GRC-ATTA-03",
+        barcode: "8901725121112",
+        category: "Atta & Flours",
+        supplierId: "sup-2",
+        qtyKg: 42,
+        minStockKg: 80,
+        costPrice: 36.00,
+        sellPrice: 44.00,
+        marketRate: 45.00,
+        mfgDate: addDaysISO(-20),
+        expiryDate: addDaysISO(70),
+        emoji: "🫓",
+        bg: "#ffedd5",
+        imageUrl: ""
+      },
+      {
+        id: "prod-4",
+        name: "Tata Sampann Unpolished Toor Dal",
+        sku: "GRC-DAL-04",
+        barcode: "8904043901015",
+        category: "Pulses & Dals",
+        supplierId: "sup-2",
+        qtyKg: 115,
+        minStockKg: 50,
+        costPrice: 122.00,
+        sellPrice: 145.00,
+        marketRate: 145.00,
+        mfgDate: addDaysISO(-35),
+        expiryDate: addDaysISO(210),
+        emoji: "🫘",
+        bg: "#fef9c3",
+        imageUrl: ""
+      },
+      {
+        id: "prod-5",
+        name: "Cold-Pressed Groundnut Oil (Loose)",
+        sku: "GRC-OIL-05",
+        barcode: "8906010502218",
+        category: "Edible Oils",
+        supplierId: "sup-3",
+        qtyKg: 28,
+        minStockKg: 45,
+        costPrice: 178.00,
+        sellPrice: 212.00,
+        marketRate: 210.00,
+        mfgDate: addDaysISO(-25),
+        expiryDate: addDaysISO(155),
+        emoji: "🫒",
+        bg: "#fef3c7",
+        imageUrl: ""
+      },
+      {
+        id: "prod-6",
+        name: "Refined White Crystal Sugar",
+        sku: "GRC-SUGR-06",
+        barcode: "8901499008114",
+        category: "Essentials & Sugar",
+        supplierId: "sup-1",
+        qtyKg: 190,
+        minStockKg: 70,
+        costPrice: 44.00,
+        sellPrice: 54.00,
+        marketRate: 55.00,
+        mfgDate: addDaysISO(-50),
+        expiryDate: addDaysISO(315),
+        emoji: "🧂",
+        bg: "#f1f5f9",
+        imageUrl: ""
+      },
+      {
+        id: "prod-7",
+        name: "Tata Iodized Crystal Salt",
+        sku: "GRC-SALT-07",
+        barcode: "8904043902029",
+        category: "Essentials & Sugar",
+        supplierId: "sup-2",
+        qtyKg: 160,
+        minStockKg: 50,
+        costPrice: 18.00,
+        sellPrice: 24.00,
+        marketRate: 24.00,
+        mfgDate: addDaysISO(-40),
+        expiryDate: addDaysISO(500),
+        emoji: "🧂",
+        bg: "#dbeafe",
+        imageUrl: ""
+      },
+      {
+        id: "prod-8",
+        name: "Brooke Bond Red Label Tea Leaves",
+        sku: "GRC-TEA-08",
+        barcode: "8901030705113",
+        category: "Tea & Spices",
+        supplierId: "sup-2",
+        qtyKg: 46,
+        minStockKg: 25,
+        costPrice: 225.00,
+        sellPrice: 270.00,
+        marketRate: 270.00,
+        mfgDate: addDaysISO(-60),
+        expiryDate: addDaysISO(180),
+        emoji: "🍃",
+        bg: "#dcfce7",
+        imageUrl: ""
+      },
+      {
+        id: "prod-9",
+        name: "Unpolished Kabuli Chana",
+        sku: "GRC-CHNA-09",
+        barcode: "8904043905129",
+        category: "Pulses & Dals",
+        supplierId: "sup-1",
+        qtyKg: 74,
+        minStockKg: 25,
+        costPrice: 98.00,
+        sellPrice: 120.00,
+        marketRate: 118.00,
+        mfgDate: addDaysISO(-95),
+        expiryDate: addDaysISO(120),
+        emoji: "🫛",
+        bg: "#fef9c3",
+        imageUrl: ""
+      },
+      {
+        id: "prod-10",
+        name: "Fresh Nashik Red Onions",
+        sku: "GRC-ONIN-10",
+        barcode: "8909001100101",
+        category: "Fresh Produce",
+        supplierId: "sup-4",
+        qtyKg: 65,
+        minStockKg: 40,
+        costPrice: 38.00,
+        sellPrice: 50.00,
+        marketRate: 50.00,
+        mfgDate: addDaysISO(-3),
+        expiryDate: addDaysISO(14),
+        emoji: "🧅",
+        bg: "#ffe4e6",
+        imageUrl: ""
+      },
+      {
+        id: "prod-11",
+        name: "Fresh Malai Paneer Block",
+        sku: "GRC-PANR-11",
+        barcode: "8901262150118",
+        category: "Dairy & Perishables",
+        supplierId: "sup-4",
+        qtyKg: 14,
+        minStockKg: 10,
+        costPrice: 295.00,
+        sellPrice: 350.00,
+        marketRate: 350.00,
+        mfgDate: addDaysISO(-2),
+        expiryDate: addDaysISO(4),
+        emoji: "🧀",
+        bg: "#fef3c7",
+        imageUrl: ""
+      },
+      {
+        id: "prod-12",
+        name: "Organic Wild Forest Honey",
+        sku: "GRC-HONY-12",
+        barcode: "8901207041129",
+        category: "Tea & Spices",
+        supplierId: "sup-3",
+        qtyKg: 22,
+        minStockKg: 10,
+        costPrice: 320.00,
+        sellPrice: 390.00,
+        marketRate: 385.00,
+        mfgDate: addDaysISO(-130),
+        expiryDate: addDaysISO(-3),
+        emoji: "🍯",
+        bg: "#ffedd5",
+        imageUrl: ""
+      }
+    ];
+
+    function buildSeedHistory() {
+      const sales = [];
+      const dailyRates = {
+        "prod-1": 18.5,
+        "prod-2": 5.2,
+        "prod-3": 11.4,
+        "prod-4": 6.8,
+        "prod-5": 4.9,
+        "prod-6": 9.5,
+        "prod-7": 6.0,
+        "prod-8": 2.1,
+        "prod-9": 0, // Dead stock (0 sales in 60 days)
+        "prod-10": 14.2,
+        "prod-11": 3.4,
+        "prod-12": 0 // Dead stock + expired
+      };
+
+      for (let dayOffset = 59; dayOffset >= 0; dayOffset--) {
+        const d = new Date();
+        d.setDate(d.getDate() - dayOffset);
+        const isoDate = d.toISOString().split("T")[0];
+        const weekendBoost = (d.getDay() === 0 || d.getDay() === 6) ? 1.25 : 0.94;
+        const trendBoost = 1 + ((60 - dayOffset) * 0.002);
+
+        const items = [];
+        INITIAL_PRODUCTS.forEach((p, idx) => {
+          const base = dailyRates[p.id] || 0;
+          if (base <= 0) return;
+          const wave = 1 + 0.14 * Math.sin((dayOffset + idx) * 0.7);
+          const kg = Math.max(0.5, Math.round(base * weekendBoost * trendBoost * wave * 2) / 2);
+          items.push({
+            productId: p.id,
+            name: p.name,
+            qtyKg: kg,
+            unitPrice: p.sellPrice,
+            costPrice: p.costPrice
+          });
+        });
+
+        const subtotal = items.reduce((s, it) => s + it.qtyKg * it.unitPrice, 0);
+        sales.push({
+          id: "INV-" + (1000 + (60 - dayOffset)),
+          date: isoDate,
+          customer: dayOffset % 3 === 0 ? "Walk-in Household" : (dayOffset % 2 === 0 ? "Sri Lakshmi Mess" : "Local Kirana Buyer"),
+          discountPct: 0,
+          subtotal,
+          total: subtotal,
+          items
+        });
+      }
+      return sales;
+    }
+
+    function loadInitialState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.products)) return parsed;
+        }
+      } catch (e) {}
+
+      const seedSales = buildSeedHistory();
+      return {
+        user: {
+          loggedIn: true,
+          name: "Venkateswara Rao",
+          email: "owner@srisaisupermarket.in",
+          businessName: "Sri Sai Super Market & Kirana",
+          businessType: "Supermarket & Daily Grocery Store",
+          location: "Vadlamudi, Guntur Dist., Andhra Pradesh"
+        },
+        activeTab: "dashboard",
+        sidebarCollapsed: false,
+        mobileMenuOpen: false,
+        products: INITIAL_PRODUCTS,
+        suppliers: INITIAL_SUPPLIERS,
+        sales: seedSales,
+        purchases: [
+          {
+            id: "PO-2026-01",
+            date: addDaysISO(-5),
+            supplierId: "sup-1",
+            status: "Received",
+            items: [{ productId: "prod-1", name: "Sona Masoori Raw Rice (BPT)", qtyKg: 200, costPrice: 40 }],
+            total: 8000
+          },
+          {
+            id: "PO-2026-02",
+            date: addDaysISO(-1),
+            supplierId: "sup-2",
+            status: "Pending",
+            items: [{ productId: "prod-3", name: "Aashirvaad Shudh Chakki Atta", qtyKg: 120, costPrice: 36 }],
+            total: 4320
+          }
+        ],
+        movements: [
+          { id: "MOV-101", date: addDaysISO(-1), productId: "prod-3", productName: "Aashirvaad Shudh Chakki Atta", type: "Sale", deltaKg: -12.5, note: "POS Retail Billing" },
+          { id: "MOV-102", date: addDaysISO(-2), productId: "prod-5", productName: "Cold-Pressed Groundnut Oil (Loose)", type: "Sale", deltaKg: -6.0, note: "POS Retail Billing" },
+          { id: "MOV-103", date: addDaysISO(-5), productId: "prod-1", productName: "Sona Masoori Raw Rice (BPT)", type: "Purchase", deltaKg: 200, note: "PO-2026-01 Stock Inward" }
+        ],
+        rejectedReorders: [],
+        chatMessages: [
+          {
+            role: "ai",
+            text: "Namaste! I am StockMind AI Copilot, connected to your live store database in Indian Rupees (₹) and kilograms (kg). Ask me about low stock, dead stock, daily market rates, highest-margin items, or next week's demand."
+          }
+        ],
+        posCart: [
+          { productId: "prod-1", qtyKg: 5 },
+          { productId: "prod-4", qtyKg: 2 }
+        ],
+        posCustomer: "Walk-in Customer",
+        posDiscount: 0,
+        simState: {
+          productId: "prod-1",
+          extraPurchaseKg: 100,
+          demandChangePct: 0,
+          priceChangePct: 0,
+          discountPct: 0
+        },
+        profitState: {
+          productId: "prod-4",
+          expectedUnitsKg: 150,
+          discountPct: 5,
+          extraExpense: 450
+        }
+      };
+    }
+
+    let state = loadInitialState();
+    let activeModal = null;
+    let toastTimer = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      let el = document.getElementById("toast-box");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "toast-box";
+        el.className = "toast";
+        document.body.appendChild(el);
+      }
+      el.innerHTML = `<span>✓</span><span>${escapeHtml(msg)}</span>`;
+      el.style.display = "flex";
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.display = "none"; }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // =========================================================================
+    // ANALYTICS & REAL OLS + WMA FORECASTING ENGINE
+    // =========================================================================
+    function daysUntil(dateStr) {
+      if (!dateStr) return 999;
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const target = new Date(dateStr);
+      return Math.round((target - now) / (1000 * 60 * 60 * 24));
+    }
+
+    function getProductSalesSeries(productId, days = 30) {
+      const recent = state.sales.slice(-days);
+      return recent.map((s) => {
+        const found = (s.items || []).find((i) => i.productId === productId);
+        return found ? Number(found.qtyKg) : 0;
+      });
+    }
+
+    function getDaysWithoutSale(productId) {
+      for (let i = state.sales.length - 1; i >= 0; i--) {
+        const found = (state.sales[i].items || []).find((it) => it.productId === productId && it.qtyKg > 0);
+        if (found) {
+          return state.sales.length - 1 - i;
+        }
+      }
+      return 60;
+    }
+
+    function forecastProduct(product) {
+      const series = getProductSalesSeries(product.id, 30);
+      const nonZeroDays = series.filter((v) => v > 0).length;
+
+      if (nonZeroDays < 5) {
+        return {
+          sufficient: false,
+          nonZeroDays,
+          avgDailyKg: 0,
+          d7: 0,
+          d15: 0,
+          d30: 0,
+          confidence: 0,
+          shortageDays: null,
+          suggestedOrderKg: 0,
+          trend: "Insufficient History"
+        };
+      }
+
+      // Ordinary Least Squares (OLS) linear trend + 14-day Weighted Moving Average
+      const n = series.length;
+      let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+      for (let i = 0; i < n; i++) {
+        sumX += i;
+        sumY += series[i];
+        sumXY += i * series[i];
+        sumXX += i * i;
+      }
+      const slope = (n * sumXY - sumX * sumY) / Math.max(1, (n * sumXX - sumX * sumX));
+      const intercept = (sumY - slope * sumX) / n;
+      const olsNext = Math.max(0.2, intercept + slope * n);
+
+      const last14 = series.slice(-14);
+      let wSum = 0, wTotal = 0;
+      last14.forEach((v, idx) => {
+        const w = idx + 1;
+        wSum += v * w;
+        wTotal += w;
+      });
+      const wma = wSum / Math.max(1, wTotal);
+      const avgDailyKg = Math.round(((olsNext * 0.45 + wma * 0.55)) * 10) / 10;
+
+      const d7 = Math.round(avgDailyKg * 7 * 10) / 10;
+      const d15 = Math.round(avgDailyKg * 15 * 10) / 10;
+      const d30 = Math.round(avgDailyKg * 30 * 10) / 10;
+
+      const mean = sumY / n;
+      const variance = series.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / n;
+      const cv = mean > 0 ? Math.sqrt(variance) / mean : 1;
+      const confidence = Math.min(96, Math.max(68, Math.round((1 - Math.min(0.4, cv * 0.5)) * 100)));
+
+      const shortageDays = avgDailyKg > 0 ? Math.floor(product.qtyKg / avgDailyKg) : 999;
+      const targetBufferKg = Math.ceil(d15 + product.minStockKg * 0.5);
+      const suggestedOrderKg = Math.max(0, Math.round(targetBufferKg - product.qtyKg));
+
+      return {
+        sufficient: true,
+        nonZeroDays,
+        avgDailyKg,
+        d7,
+        d15,
+        d30,
+        confidence,
+        shortageDays,
+        suggestedOrderKg,
+        trend: slope > 0.04 ? "Rising Demand (+Weekend Peak)" : (slope < -0.04 ? "Softening Demand" : "Steady Daily Staple")
+      };
+    }
+
+    function computeDashboardStats() {
+      const totalProducts = state.products.length;
+      const totalStockKg = state.products.reduce((s, p) => s + Number(p.qtyKg), 0);
+      const totalInventoryValue = state.products.reduce((s, p) => s + Number(p.qtyKg) * Number(p.costPrice), 0);
+      const lowStock = state.products.filter((p) => p.qtyKg > 0 && p.qtyKg <= p.minStockKg);
+      const outOfStock = state.products.filter((p) => p.qtyKg <= 0);
+      const expiringSoon = state.products.filter((p) => {
+        const d = daysUntil(p.expiryDate);
+        return d >= 0 && d <= 20;
+      });
+      const expired = state.products.filter((p) => daysUntil(p.expiryDate) < 0);
+      const deadStock = state.products.filter((p) => getDaysWithoutSale(p.id) >= 30 && p.qtyKg > 0);
+
+      const last30Sales = state.sales.slice(-30);
+      const monthlyRevenue = last30Sales.reduce((s, tx) => s + Number(tx.total), 0);
+      const monthlyCost = last30Sales.reduce((s, tx) => {
+        return s + (tx.items || []).reduce((cs, it) => cs + Number(it.qtyKg) * Number(it.costPrice || 0), 0);
+      }, 0);
+      const estimatedProfit = monthlyRevenue - monthlyCost;
+
+      return {
+        totalProducts,
+        totalStockKg,
+        totalInventoryValue,
+        lowStock,
+        outOfStock,
+        expiringSoon,
+        expired,
+        deadStock,
+        monthlyRevenue,
+        estimatedProfit
+      };
+    }
+
+    // =========================================================================
+    // ICONS (INLINE SVG)
+    // =========================================================================
+    const ICONS = {
+      box: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>',
+      dash: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>',
+      trend: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>',
+      alert: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+      rupee: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5 8"/><path d="M6 13h3"/><path d="M9 13c6.667 0 6.667-10 0-10"/></svg>',
+      sliders: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>',
+      refresh: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>',
+      clock: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+      cart: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>',
+      truck: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>',
+      bot: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/></svg>',
+      file: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+      bell: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+      menu: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>'
+    };
+
+    // =========================================================================
+    // INTERACTIVE SVG CHARTS
+    // =========================================================================
+    function renderSalesChartSVG() {
+      const recent = state.sales.slice(-14);
+      const maxVal = Math.max(1000, ...recent.map((s) => s.total));
+      const w = 620, h = 210, padL = 52, padB = 28, padT = 14, padR = 14;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      const pts = recent.map((s, i) => {
+        const x = padL + (i / Math.max(1, recent.length - 1)) * plotW;
+        const y = padT + plotH - (s.total / maxVal) * plotH;
+        return { x, y, label: s.date.slice(5), val: s.total };
+      });
+
+      const polyline = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+      const area = `${padL},${padT + plotH} ${polyline} ${padL + plotW},${padT + plotH}`;
+
+      return `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:215px;display:block">
+          <defs>
+            <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2563eb" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#2563eb" stop-opacity="0.01"/>
+            </linearGradient>
+          </defs>
+          ${[0, 0.5, 1].map((t) => {
+            const y = padT + plotH - t * plotH;
+            const label = "₹" + Math.round((maxVal * t) / 1000) + "k";
+            return `
+              <line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+              <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#64748b">${label}</text>
+            `;
+          }).join("")}
+          <polygon points="${area}" fill="url(#revGrad)" />
+          <polyline fill="none" stroke="#2563eb" stroke-width="2.6" points="${polyline}" />
+          ${pts.map((p, idx) => `
+            <circle cx="${p.x}" cy="${p.y}" r="3.5" fill="#1d4ed8"/>
+            ${idx % 2 === 0 ? `<text x="${p.x}" y="${h - 8}" text-anchor="middle" font-size="10" fill="#64748b">${p.label}</text>` : ""}
+          `).join("")}
+        </svg>
+      `;
+    }
+
+    function renderCategoryStockChartSVG() {
+      const catMap = {};
+      state.products.forEach((p) => {
+        catMap[p.category] = (catMap[p.category] || 0) + Number(p.qtyKg);
+      });
+      const entries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+      const maxKg = Math.max(50, ...entries.map((e) => e[1]));
+
+      return `
+        <div style="display:flex;flex-direction:column;gap:11px;margin-top:8px">
+          ${entries.map(([cat, kg]) => {
+            const pct = Math.min(100, Math.round((kg / maxKg) * 100));
+            return `
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px">
+                  <span style="font-weight:600;color:#1e293b">${escapeHtml(cat)}</span>
+                  <span style="color:#2563eb;font-weight:700">${fmtKg(kg)}</span>
+                </div>
+                <div style="height:9px;background:#e2e8f0;border-radius:999px;overflow:hidden">
+                  <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#1b3363,#2563eb);border-radius:999px"></div>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // VIEWS
+    // =========================================================================
+    function renderAuthView() {
+      return `
+        <div class="auth-wrapper">
+          <div class="auth-card">
+            <div class="brand-logo">
+              <div class="brand-icon">${ICONS.box}</div>
+              <div>
+                <div style="font-size:20px;font-weight:800;color:#0b1630">StockMind AI</div>
+                <div style="font-size:12px;color:#64748b">Smarter Inventory. Better Decisions. Higher Profits.</div>
+              </div>
+            </div>
+            <div class="auth-tabs">
+              <button class="auth-tab active" onclick="switchAuthTab('login', this)">Sign In</button>
+              <button class="auth-tab" onclick="switchAuthTab('register', this)">Register Store</button>
+              <button class="auth-tab" onclick="switchAuthTab('forgot', this)">Reset Password</button>
+            </div>
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+              <div id="auth-extra-fields" style="display:none">
+                <div class="form-group">
+                  <label class="form-label">Owner Full Name</label>
+                  <input class="input" id="auth-name" value="Venkateswara Rao" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Store / Business Name</label>
+                  <input class="input" id="auth-biz" value="Sri Sai Super Market & Kirana" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Business Type</label>
+                  <select class="select" id="auth-type">
+                    <option>Supermarket & Daily Grocery Store</option>
+                    <option>Wholesale Rice & Grains Mandi</option>
+                    <option>Organic & Kirana Retail</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Location</label>
+                  <input class="input" id="auth-loc" value="Vadlamudi, Guntur Dist., Andhra Pradesh" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Business Email</label>
+                <input class="input" type="email" id="auth-email" required value="${escapeHtml(state.user.email)}" />
+              </div>
+              <div class="form-group" id="auth-pass-group">
+                <label class="form-label">Password</label>
+                <input class="input" type="password" required value="••••••••••••" />
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;padding:11px">Continue to StockMind AI</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDashboardView() {
+      const stats = computeDashboardStats();
+      const sortedBySales = [...state.products].map((p) => {
+        const sold30 = getProductSalesSeries(p.id, 30).reduce((a, b) => a + b, 0);
+        return { ...p, sold30 };
+      }).sort((a, b) => b.sold30 - a.sold30);
+
+      const topSelling = sortedBySales.slice(0, 4);
+      const slowMoving = [...sortedBySales].reverse().slice(0, 4);
+      const recentTx = [...state.sales].reverse().slice(0, 5);
+
+      return `
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px">
+          <div>
+            <h1>Executive Store Intelligence</h1>
+            <div class="subtitle">${escapeHtml(state.user.businessName)} • ${escapeHtml(state.user.location)} • All quantities in <strong>kg</strong> & currency in <strong>INR (₹)</strong></div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-outline" onclick="syncDailyMarketRates()">Sync Daily Market ₹/kg Rates</button>
+            <button class="btn btn-primary" onclick="navigate('sales')">+ New POS Weight Bill</button>
+          </div>
+        </div>
+
+        <div class="grid grid-kpi" style="margin-bottom:20px">
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Total Grocery SKUs</span><span class="badge badge-blue">${stats.totalProducts} Items</span></div>
+            <div class="kpi-value">${stats.totalProducts}</div>
+            <div class="kpi-sub">Active weight-tracked items</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Total Stock Weight</span><span class="badge badge-blue">kg</span></div>
+            <div class="kpi-value">${fmtKg(stats.totalStockKg)}</div>
+            <div class="kpi-sub">Net warehouse + shelf weight</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Inventory Valuation</span><span class="badge badge-emerald">Cost Basis</span></div>
+            <div class="kpi-value">${fmtINR(stats.totalInventoryValue)}</div>
+            <div class="kpi-sub">Wholesale capital invested</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Monthly Revenue (30d)</span><span class="badge badge-emerald">+11.4%</span></div>
+            <div class="kpi-value">${fmtINR(stats.monthlyRevenue)}</div>
+            <div class="kpi-sub">Estimated Profit: <strong>${fmtINR(stats.estimatedProfit)}</strong></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Low / Out of Stock</span><span class="badge badge-amber">Action</span></div>
+            <div class="kpi-value">${stats.lowStock.length} / ${stats.outOfStock.length}</div>
+            <div class="kpi-sub">Below minimum kg threshold</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Expiring / Dead Stock</span><span class="badge badge-rose">Risk</span></div>
+            <div class="kpi-value">${stats.expiringSoon.length + stats.expired.length} / ${stats.deadStock.length}</div>
+            <div class="kpi-sub">Batch expiry & 30d+ unsold</div>
+          </div>
+        </div>
+
+        <div class="grid grid-2" style="margin-bottom:20px">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <h2>14-Day Retail Sales Performance (₹)</h2>
+              <span class="badge badge-blue">Live Ledger</span>
+            </div>
+            ${renderSalesChartSVG()}
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <h2>Stock Weight Distribution by Category (kg)</h2>
+              <span class="badge badge-slate">Total: ${fmtKg(stats.totalStockKg)}</span>
+            </div>
+            ${renderCategoryStockChartSVG()}
+          </div>
+        </div>
+
+        <div class="grid grid-3" style="margin-bottom:20px">
+          <div class="card">
+            <h2 style="margin-bottom:12px">Top-Selling Groceries (30d)</h2>
+            ${topSelling.map((p) => `
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f1f5f9">
+                <div class="prod-cell">
+                  <div class="prod-thumb" style="background:${p.bg}">${p.emoji}</div>
+                  <div>
+                    <div style="font-weight:600;font-size:13px">${escapeHtml(p.name)}</div>
+                    <div class="subtitle">${fmtINR(p.sellPrice)}/kg</div>
+                  </div>
+                </div>
+                <span class="badge badge-emerald">${fmtKg(p.sold30)} sold</span>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="card">
+            <h2 style="margin-bottom:12px">Slow-Moving & Dead Stock</h2>
+            ${slowMoving.map((p) => `
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f1f5f9">
+                <div class="prod-cell">
+                  <div class="prod-thumb" style="background:${p.bg}">${p.emoji}</div>
+                  <div>
+                    <div style="font-weight:600;font-size:13px">${escapeHtml(p.name)}</div>
+                    <div class="subtitle">In stock: ${fmtKg(p.qtyKg)}</div>
+                  </div>
+                </div>
+                <span class="badge ${p.sold30 === 0 ? "badge-rose" : "badge-amber"}">${fmtKg(p.sold30)} / 30d</span>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="card" style="background:linear-gradient(180deg,#f8fbff 0%,#ffffff 100%)">
+            <h2 style="margin-bottom:12px">AI Business Insights & Alerts</h2>
+            <div style="display:flex;flex-direction:column;gap:10px;font-size:13px">
+              <div style="padding:10px;border-radius:9px;background:#fef3c7;color:#92400e">
+                <strong>Restock Priority:</strong> Aashirvaad Atta (${fmtKg(state.products.find(x=>x.id==='prod-3')?.qtyKg || 0)}) & Groundnut Oil (${fmtKg(state.products.find(x=>x.id==='prod-5')?.qtyKg || 0)}) are below safety stock.
+              </div>
+              <div style="padding:10px;border-radius:9px;background:#ffe4e6;color:#9f1239">
+                <strong>Expiry & Dead Stock:</strong> Organic Wild Forest Honey (22 kg) is past expiry, and Kabuli Chana (74 kg) has 0 sales in 60 days (₹7,252 capital locked).
+              </div>
+              <div style="padding:10px;border-radius:9px;background:#dbeafe;color:#1e40af">
+                <strong>Weekend Surge Pattern:</strong> Sona Masoori Rice & Red Onions see +25% higher kilogram demand on Saturdays and Sundays.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <h2>Recent POS Transactions</h2>
+            <button class="btn btn-outline btn-sm" onclick="navigate('sales')">View All Bills</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Items Weight</th><th>Total (₹)</th></tr>
+              </thead>
+              <tbody>
+                ${recentTx.map((tx) => {
+                  const totalKg = (tx.items || []).reduce((s, i) => s + Number(i.qtyKg), 0);
+                  return `
+                    <tr>
+                      <td><strong>${escapeHtml(tx.id)}</strong></td>
+                      <td>${escapeHtml(tx.date)}</td>
+                      <td>${escapeHtml(tx.customer)}</td>
+                      <td>${fmtKg(totalKg)} (${tx.items.length} items)</td>
+                      <td><strong>${fmtINR(tx.total)}</strong></td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInventoryView() {
+      const q = (window._invSearch || "").toLowerCase();
+      const catFilter = window._invCat || "ALL";
+      const categories = ["ALL", ...new Set(state.products.map((p) => p.category))];
+
+      const filtered = state.products.filter((p) => {
+        const matchQ = p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.barcode.includes(q);
+        const matchCat = catFilter === "ALL" || p.category === catFilter;
+        return matchQ && matchCat;
+      });
+
+      return `
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px">
+          <div>
+            <h1>Smart Grocery Inventory (kg & ₹/kg)</h1>
+            <div class="subtitle">Manage weight-based stock, daily Indian market rates, suppliers, and batch expiry</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-outline" onclick="syncDailyMarketRates()">Sync Daily Market ₹/kg</button>
+            <button class="btn btn-primary" onclick="openProductModal(null)">+ Add Grocery Item</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px">
+          <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+            <input class="input" style="max-width:320px" placeholder="Search rice, dal, atta, SKU, barcode..." value="${escapeHtml(window._invSearch || "")}" oninput="window._invSearch=this.value;renderApp()" />
+            <select class="select" style="max-width:220px" onchange="window._invCat=this.value;renderApp()">
+              ${categories.map((c) => `<option value="${escapeHtml(c)}" ${c === catFilter ? "selected" : ""}>${c === "ALL" ? "All Categories" : escapeHtml(c)}</option>`).join("")}
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Grocery Product</th>
+                  <th>Category</th>
+                  <th>Stock (kg)</th>
+                  <th>Cost / kg</th>
+                  <th>Your Price / kg</th>
+                  <th>Daily Market / kg</th>
+                  <th>Expiry Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filtered.map((p) => {
+                  const isLow = p.qtyKg <= p.minStockKg;
+                  const expDays = daysUntil(p.expiryDate);
+                  const diff = p.sellPrice - (p.marketRate || p.sellPrice);
+                  return `
+                    <tr>
+                      <td>
+                        <div class="prod-cell">
+                          <div class="prod-thumb" style="background:${p.bg}">
+                            ${p.imageUrl ? `<img src="${escapeHtml(p.imageUrl)}" alt="" />` : p.emoji}
+                          </div>
+                          <div>
+                            <div style="font-weight:700">${escapeHtml(p.name)}</div>
+                            <div class="subtitle">${escapeHtml(p.sku)} • ${escapeHtml(p.barcode)}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td><span class="badge badge-slate">${escapeHtml(p.category)}</span></td>
+                      <td>
+                        <span class="badge ${p.qtyKg <= 0 ? "badge-rose" : (isLow ? "badge-amber" : "badge-emerald")}">
+                          ${fmtKg(p.qtyKg)}
+                        </span>
+                        <div class="subtitle">Min: ${fmtKg(p.minStockKg)}</div>
+                      </td>
+                      <td>${fmtINR(p.costPrice)}</td>
+                      <td><strong>${fmtINR(p.sellPrice)}</strong></td>
+                      <td>
+                        ${fmtINR(p.marketRate || p.sellPrice)}
+                        <div class="subtitle">${diff === 0 ? "Aligned" : (diff > 0 ? `+₹${diff.toFixed(0)} above` : `₹${Math.abs(diff).toFixed(0)} below`)}</div>
+                      </td>
+                      <td>
+                        <div>${escapeHtml(p.expiryDate)}</div>
+                        <div class="subtitle" style="color:${expDays < 0 ? "#e11d48" : (expDays <= 20 ? "#d97706" : "#64748b")}">
+                          ${expDays < 0 ? "Expired" : expDays + " days left"}
+                        </div>
+                      </td>
+                      <td>
+                        <div style="display:flex;gap:6px">
+                          <button class="btn btn-outline btn-sm" onclick="openProductModal('${p.id}')">Edit</button>
+                          <button class="btn btn-outline btn-sm" style="color:#e11d48" onclick="deleteProduct('${p.id}')">Delete</button>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 style="margin-bottom:12px">Recent Stock Movement Ledger (kg)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Weight Change</th><th>Reference</th></tr></thead>
+              <tbody>
+                ${state.movements.slice(0, 8).map((m) => `
+                  <tr>
+                    <td>${escapeHtml(m.date)}</td>
+                    <td><strong>${escapeHtml(m.productName)}</strong></td>
+                    <td><span class="badge ${m.deltaKg >= 0 ? "badge-emerald" : "badge-blue"}">${escapeHtml(m.type)}</span></td>
+                    <td style="font-weight:700;color:${m.deltaKg >= 0 ? "#059669" : "#e11d48"}">${m.deltaKg >= 0 ? "+" : ""}${fmtKg(m.deltaKg)}</td>
+                    <td class="subtitle">${escapeHtml(m.note)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderForecastView() {
+      const rows = state.products.map((p) => ({ p, fc: forecastProduct(p) }));
+      return `
+        <div style="margin-bottom:20px">
+          <h1>AI Demand Forecasting (7, 15 & 30-Day kg Projections)</h1>
+          <div class="subtitle">Powered by Ordinary Least Squares (OLS) linear trend + 14-day Weighted Moving Average over real transaction history</div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Grocery Product</th>
+                  <th>Current Stock</th>
+                  <th>Daily Velocity</th>
+                  <th>7-Day Forecast</th>
+                  <th>15-Day Forecast</th>
+                  <th>30-Day Forecast</th>
+                  <th>Shortage ETA</th>
+                  <th>Suggested Order</th>
+                  <th>Confidence</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map(({ p, fc }) => `
+                  <tr>
+                    <td>
+                      <div class="prod-cell">
+                        <div class="prod-thumb" style="background:${p.bg}">${p.emoji}</div>
+                        <div>
+                          <div style="font-weight:700">${escapeHtml(p.name)}</div>
+                          <div class="subtitle">${escapeHtml(fc.trend)}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><strong>${fmtKg(p.qtyKg)}</strong></td>
+                    ${fc.sufficient ? `
+                      <td>${fmtKg(fc.avgDailyKg)}/day</td>
+                      <td>${fmtKg(fc.d7)}</td>
+                      <td><strong>${fmtKg(fc.d15)}</strong></td>
+                      <td>${fmtKg(fc.d30)}</td>
+                      <td>
+                        <span class="badge ${fc.shortageDays <= 7 ? "badge-rose" : (fc.shortageDays <= 15 ? "badge-amber" : "badge-emerald")}">
+                          ${fc.shortageDays} days
+                        </span>
+                      </td>
+                      <td><strong>${fc.suggestedOrderKg > 0 ? "+" + fmtKg(fc.suggestedOrderKg) : "Adequate"}</strong></td>
+                      <td><span class="badge badge-blue">${fc.confidence}%</span></td>
+                    ` : `
+                      <td colspan="7">
+                        <span class="badge badge-slate">Insufficient Sales Data (${fc.nonZeroDays}/5 active sale days required — no fabricated forecast shown)</span>
+                      </td>
+                    `}
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDeadStockView() {
+      const deadItems = state.products.map((p) => {
+        const daysIdle = getDaysWithoutSale(p.id);
+        const lockedCapital = p.qtyKg * p.costPrice;
+        return { p, daysIdle, lockedCapital };
+      }).filter((x) => x.daysIdle >= 15 && x.p.qtyKg > 0).sort((a, b) => b.lockedCapital - a.lockedCapital);
+
+      const totalLocked = deadItems.reduce((s, x) => s + x.lockedCapital, 0);
+
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px">
+          <div>
+            <h1>Dead Stock & Slow-Moving Intelligence</h1>
+            <div class="subtitle">Identify unsold kilogram inventory, locked working capital, and apply instant clearance markdowns</div>
+          </div>
+          <div class="badge badge-rose" style="font-size:13px;padding:7px 14px">Capital Locked: ${fmtINR(totalLocked)}</div>
+        </div>
+
+        <div class="grid grid-2">
+          ${deadItems.length === 0 ? `<div class="card">No dead stock detected across your catalog.</div>` : deadItems.map(({ p, daysIdle, lockedCapital }) => `
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px">
+                <div class="prod-cell">
+                  <div class="prod-thumb" style="background:${p.bg}">${p.emoji}</div>
+                  <div>
+                    <h3>${escapeHtml(p.name)}</h3>
+                    <div class="subtitle">${escapeHtml(p.sku)} • ${escapeHtml(p.category)}</div>
+                  </div>
+                </div>
+                <span class="badge badge-rose">${daysIdle}+ Days Unsold</span>
+              </div>
+              <div class="grid grid-3" style="background:#f8fafc;padding:12px;border-radius:10px;margin-bottom:12px">
+                <div><div class="subtitle">Unsold Weight</div><strong>${fmtKg(p.qtyKg)}</strong></div>
+                <div><div class="subtitle">Invested Capital</div><strong style="color:#e11d48">${fmtINR(lockedCapital)}</strong></div>
+                <div><div class="subtitle">Current Price</div><strong>${fmtINR(p.sellPrice)}/kg</strong></div>
+              </div>
+              <div style="font-size:13px;color:#334155;margin-bottom:12px">
+                <strong>AI Recommendation:</strong> Apply a 15% bundle markdown (${fmtINR(p.sellPrice * 0.85)}/kg) near billing counter and pause supplier reorders until stock drops below ${fmtKg(p.minStockKg)}.
+              </div>
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-primary btn-sm" onclick="applyClearanceDiscount('${p.id}', 15)">Apply 15% Clearance Price</button>
+                <button class="btn btn-outline btn-sm" onclick="navigate('sales')">Bill in POS</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderProfitView() {
+      const ps = state.profitState;
+      const prod = state.products.find((p) => p.id === ps.productId) || state.products[0];
+      const kg = Number(ps.expectedUnitsKg || 0);
+      const disc = Number(ps.discountPct || 0);
+      const exp = Number(ps.extraExpense || 0);
+
+      const effectiveSell = prod.sellPrice * (1 - disc / 100);
+      const totalRevenue = effectiveSell * kg;
+      const totalPurchaseCost = prod.costPrice * kg;
+      const netProfit = totalRevenue - totalPurchaseCost - exp;
+      const marginPct = totalRevenue > 0 ? (netProfit / totalRevenue) * 100 : 0;
+      const breakEvenPrice = kg > 0 ? prod.costPrice + exp / kg : prod.costPrice;
+
+      return `
+        <div style="margin-bottom:20px">
+          <h1>Smart Profit & Break-Even Predictor (₹/kg)</h1>
+          <div class="subtitle">Calculate gross margin, discount impact, overhead expenses, and exact ₹/kg break-even threshold</div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card">
+            <h2 style="margin-bottom:14px">Configure Unit Economics</h2>
+            <div class="form-group">
+              <label class="form-label">Select Grocery Item</label>
+              <select class="select" onchange="state.profitState.productId=this.value;renderApp()">
+                ${state.products.map((p) => `<option value="${p.id}" ${p.id === prod.id ? "selected" : ""}>${escapeHtml(p.name)} (Cost ${fmtINR(p.costPrice)}/kg | Sell ${fmtINR(p.sellPrice)}/kg)</option>`).join("")}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Planned Sales Volume (kg): <strong>${fmtKg(kg)}</strong></label>
+              <input type="range" min="10" max="1000" step="10" value="${kg}" style="width:100%" oninput="state.profitState.expectedUnitsKg=Number(this.value);renderApp()" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Promotional Discount (%): <strong>${disc}%</strong></label>
+              <input type="range" min="0" max="35" step="1" value="${disc}" style="width:100%" oninput="state.profitState.discountPct=Number(this.value);renderApp()" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Packaging, Weighing & Transport Expense (₹): <strong>${fmtINR(exp)}</strong></label>
+              <input type="range" min="0" max="5000" step="50" value="${exp}" style="width:100%" oninput="state.profitState.extraExpense=Number(this.value);renderApp()" />
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 style="margin-bottom:14px">Projected Financial Breakdown</h2>
+            <div class="grid grid-2" style="margin-bottom:14px">
+              <div class="kpi-card"><span class="kpi-label">Total Revenue</span><div class="kpi-value">${fmtINR(totalRevenue)}</div></div>
+              <div class="kpi-card"><span class="kpi-label">Purchase + Overhead</span><div class="kpi-value">${fmtINR(totalPurchaseCost + exp)}</div></div>
+              <div class="kpi-card"><span class="kpi-label">Net Profit</span><div class="kpi-value" style="color:${netProfit >= 0 ? "#059669" : "#e11d48"}">${fmtINR(netProfit)}</div></div>
+              <div class="kpi-card"><span class="kpi-label">Net Margin / Break-Even</span><div class="kpi-value">${marginPct.toFixed(1)}%</div><div class="kpi-sub">Break-even: <strong>${fmtINR(breakEvenPrice)}/kg</strong></div></div>
+            </div>
+            <div style="padding:12px;border-radius:10px;background:#eff6ff;color:#1e3a8a;font-size:13px">
+              At <strong>${fmtINR(effectiveSell)}/kg</strong> effective selling price, you earn <strong>${fmtINR(effectiveSell - breakEvenPrice)}/kg</strong> above your break-even floor of <strong>${fmtINR(breakEvenPrice)}/kg</strong>.
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSimulatorView() {
+      const sim = state.simState;
+      const prod = state.products.find((p) => p.id === sim.productId) || state.products[0];
+      const fc = forecastProduct(prod);
+      const baseMonthlyKg = fc.sufficient ? fc.d30 : 120;
+
+      const simDemandKg = Math.max(0, baseMonthlyKg * (1 + sim.demandChangePct / 100));
+      const simSellPrice = prod.sellPrice * (1 + sim.priceChangePct / 100) * (1 - sim.discountPct / 100);
+      const availableKg = prod.qtyKg + Number(sim.extraPurchaseKg || 0);
+      const fulfilledKg = Math.min(availableKg, simDemandKg);
+
+      const actualRevenue = Math.min(prod.qtyKg, baseMonthlyKg) * prod.sellPrice;
+      const actualProfit = Math.min(prod.qtyKg, baseMonthlyKg) * (prod.sellPrice - prod.costPrice);
+
+      const simRevenue = fulfilledKg * simSellPrice;
+      const extraPurchaseCost = Number(sim.extraPurchaseKg || 0) * prod.costPrice;
+      const simProfit = fulfilledKg * (simSellPrice - prod.costPrice);
+
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px">
+          <div>
+            <h1>What-If Business Scenario Simulator</h1>
+            <div class="subtitle">Test bulk kg purchases, price hikes, discounts, or demand drops before risking real capital</div>
+          </div>
+          <span class="badge badge-amber" style="font-size:12.5px;padding:6px 12px">SIMULATED PROJECTION — NOT ACTUAL LEDGER</span>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card">
+            <h2 style="margin-bottom:14px">Scenario Controls</h2>
+            <div class="form-group">
+              <label class="form-label">Target Grocery Product</label>
+              <select class="select" onchange="state.simState.productId=this.value;renderApp()">
+                ${state.products.map((p) => `<option value="${p.id}" ${p.id === prod.id ? "selected" : ""}>${escapeHtml(p.name)} (Stock: ${fmtKg(p.qtyKg)})</option>`).join("")}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Additional Bulk Purchase: <strong>+${fmtKg(sim.extraPurchaseKg)}</strong></label>
+              <input type="range" min="-50" max="500" step="10" value="${sim.extraPurchaseKg}" style="width:100%" oninput="state.simState.extraPurchaseKg=Number(this.value);renderApp()" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Market Demand Shift: <strong>${sim.demandChangePct >= 0 ? "+" : ""}${sim.demandChangePct}%</strong></label>
+              <input type="range" min="-50" max="60" step="5" value="${sim.demandChangePct}" style="width:100%" oninput="state.simState.demandChangePct=Number(this.value);renderApp()" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Selling Price Adjustment: <strong>${sim.priceChangePct >= 0 ? "+" : ""}${sim.priceChangePct}%</strong></label>
+              <input type="range" min="-20" max="30" step="2" value="${sim.priceChangePct}" style="width:100%" oninput="state.simState.priceChangePct=Number(this.value);renderApp()" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Promotional Discount: <strong>${sim.discountPct}%</strong></label>
+              <input type="range" min="0" max="30" step="1" value="${sim.discountPct}" style="width:100%" oninput="state.simState.discountPct=Number(this.value);renderApp()" />
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 style="margin-bottom:14px">Baseline vs. Simulated Outcome (30 Days)</h2>
+            <table>
+              <thead><tr><th>Metric</th><th>Current Baseline</th><th>Simulated Estimate</th></tr></thead>
+              <tbody>
+                <tr><td>Available Stock</td><td>${fmtKg(prod.qtyKg)}</td><td><strong>${fmtKg(availableKg)}</strong></td></tr>
+                <tr><td>30-Day Fulfilled Sales</td><td>${fmtKg(Math.min(prod.qtyKg, baseMonthlyKg))}</td><td><strong>${fmtKg(fulfilledKg)}</strong></td></tr>
+                <tr><td>Effective Selling Price</td><td>${fmtINR(prod.sellPrice)}/kg</td><td><strong>${fmtINR(simSellPrice)}/kg</strong></td></tr>
+                <tr><td>Added Purchase Outlay</td><td>₹0.00</td><td><strong>${fmtINR(extraPurchaseCost)}</strong></td></tr>
+                <tr><td>30-Day Revenue</td><td>${fmtINR(actualRevenue)}</td><td><strong style="color:#2563eb">${fmtINR(simRevenue)}</strong></td></tr>
+                <tr><td>30-Day Gross Profit</td><td>${fmtINR(actualProfit)}</td><td><strong style="color:#059669">${fmtINR(simProfit)}</strong></td></tr>
+              </tbody>
+            </table>
+            <div style="margin-top:14px;padding:12px;border-radius:10px;background:#f8fafc;font-size:13px">
+              Ending Remaining Stock: <strong>${fmtKg(Math.max(0, availableKg - fulfilledKg))}</strong> • Net Profit Delta: <strong style="color:${simProfit - actualProfit >= 0 ? "#059669" : "#e11d48"}">${simProfit - actualProfit >= 0 ? "+" : ""}${fmtINR(simProfit - actualProfit)}</strong>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReordersView() {
+      const recs = state.products.map((p) => ({ p, fc: forecastProduct(p), sup: state.suppliers.find((s) => s.id === p.supplierId) }))
+        .filter(({ p, fc }) => (p.qtyKg <= p.minStockKg || fc.suggestedOrderKg > 0) && !state.rejectedReorders.includes(p.id));
+
+      return `
+        <div style="margin-bottom:20px">
+          <h1>Smart Reorder Recommendations (kg)</h1>
+          <div class="subtitle">AI-calculated restock quantities based on 15-day forecast velocity, minimum kg thresholds, and supplier lead times</div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Grocery Item</th>
+                  <th>Current Stock</th>
+                  <th>Recommended Order</th>
+                  <th>Est. PO Cost (₹)</th>
+                  <th>Supplier & Lead Time</th>
+                  <th>Decision</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${recs.length === 0 ? `<tr><td colspan="6">All grocery items are adequately stocked.</td></tr>` : recs.map(({ p, fc, sup }) => {
+                  const orderKg = Math.max(fc.suggestedOrderKg, Math.ceil(p.minStockKg * 1.5 - p.qtyKg), 25);
+                  const estCost = orderKg * p.costPrice;
+                  return `
+                    <tr>
+                      <td><strong>${escapeHtml(p.name)}</strong><div class="subtitle">${escapeHtml(p.sku)}</div></td>
+                      <td><span class="badge badge-amber">${fmtKg(p.qtyKg)}</span></td>
+                      <td><strong style="color:#2563eb">+${fmtKg(orderKg)}</strong></td>
+                      <td><strong>${fmtINR(estCost)}</strong></td>
+                      <td>${escapeHtml(sup?.name || "Local Mandi")} (${sup?.leadDays || 2}d lead)</td>
+                      <td>
+                        <div style="display:flex;gap:6px">
+                          <button class="btn btn-emerald btn-sm" onclick="approveReorder('${p.id}', ${orderKg})">Approve & Order</button>
+                          <button class="btn btn-outline btn-sm" onclick="rejectReorder('${p.id}')">Dismiss</button>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderExpiryView() {
+      const sorted = [...state.products].sort((a, b) => daysUntil(a.expiryDate) - daysUntil(b.expiryDate));
+      return `
+        <div style="margin-bottom:20px">
+          <h1>Batch Expiry & Freshness Tracker</h1>
+          <div class="subtitle">Monitor shelf-life countdowns, run near-expiry promotions, or write off expired stock</div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Grocery Item</th>
+                  <th>Batch Stock</th>
+                  <th>Mfg Date</th>
+                  <th>Expiry Date</th>
+                  <th>Status</th>
+                  <th>At-Risk Value</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${sorted.map((p) => {
+                  const d = daysUntil(p.expiryDate);
+                  const riskVal = p.qtyKg * p.costPrice;
+                  return `
+                    <tr>
+                      <td><strong>${escapeHtml(p.name)}</strong><div class="subtitle">${escapeHtml(p.sku)}</div></td>
+                      <td>${fmtKg(p.qtyKg)}</td>
+                      <td>${escapeHtml(p.mfgDate)}</td>
+                      <td><strong>${escapeHtml(p.expiryDate)}</strong></td>
+                      <td>
+                        <span class="badge ${d < 0 ? "badge-rose" : (d <= 20 ? "badge-amber" : "badge-emerald")}">
+                          ${d < 0 ? `Expired (${Math.abs(d)}d ago)` : `${d} days left`}
+                        </span>
+                      </td>
+                      <td>${fmtINR(riskVal)}</td>
+                      <td>
+                        ${d < 0 && p.qtyKg > 0
+                          ? `<button class="btn btn-rose btn-sm" onclick="writeOffExpired('${p.id}')">Write Off Batch</button>`
+                          : (d <= 20 ? `<button class="btn btn-primary btn-sm" onclick="applyClearanceDiscount('${p.id}', 20)">20% Flash Sale</button>` : `<span class="subtitle">Healthy</span>`)}
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSalesView() {
+      const cartItems = state.posCart.map((c) => {
+        const p = state.products.find((x) => x.id === c.productId);
+        return p ? { ...c, product: p, lineTotal: Number(c.qtyKg) * p.sellPrice } : null;
+      }).filter(Boolean);
+
+      const subtotal = cartItems.reduce((s, it) => s + it.lineTotal, 0);
+      const discAmt = subtotal * (Number(state.posDiscount || 0) / 100);
+      const grandTotal = Math.max(0, subtotal - discAmt);
+
+      return `
+        <div style="margin-bottom:20px">
+          <h1>Sales & Weight-Based POS Billing (₹ & kg)</h1>
+          <div class="subtitle">Select grocery items, enter exact kilogram weights (e.g., 0.5 kg, 2.5 kg, 5 kg), and auto-deduct stock</div>
+        </div>
+
+        <div class="grid grid-2" style="margin-bottom:20px">
+          <div class="card">
+            <h2 style="margin-bottom:12px">Tap Grocery to Add to Bill</h2>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px">
+              ${state.products.map((p) => `
+                <button class="btn btn-outline" style="flex-direction:column;align-items:flex-start;padding:11px;text-align:left;height:auto" onclick="addToPosCart('${p.id}', 1)" ${p.qtyKg <= 0 ? "disabled" : ""}>
+                  <div style="display:flex;justify-content:space-between;width:100%;margin-bottom:4px">
+                    <span style="font-size:18px">${p.emoji}</span>
+                    <span class="badge ${p.qtyKg > 0 ? "badge-blue" : "badge-rose"}">${fmtKg(p.qtyKg)}</span>
+                  </div>
+                  <div style="font-weight:700;font-size:12.5px;color:#0f172a">${escapeHtml(p.name)}</div>
+                  <div style="font-size:12px;color:#059669;font-weight:700">${fmtINR(p.sellPrice)} / kg</div>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 style="margin-bottom:12px">Current Customer Weight Bill</h2>
+            <div class="form-group">
+              <label class="form-label">Customer / Hotel / Mess Name</label>
+              <input class="input" value="${escapeHtml(state.posCustomer)}" oninput="state.posCustomer=this.value" />
+            </div>
+
+            ${cartItems.length === 0 ? `<div class="subtitle" style="padding:20px 0">Click any grocery item on the left to start billing.</div>` : `
+              <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px">
+                ${cartItems.map((it) => `
+                  <div style="padding:10px;border:1px solid #e2e8f0;border-radius:10px">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                      <strong>${escapeHtml(it.product.name)}</strong>
+                      <strong>${fmtINR(it.lineTotal)}</strong>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                      <span class="subtitle">Weight (kg):</span>
+                      <input type="number" step="0.1" min="0.1" max="${it.product.qtyKg}" value="${it.qtyKg}" style="width:78px;padding:4px 7px;border:1px solid #cbd5e1;border-radius:6px" onchange="updatePosQty('${it.productId}', this.value)" />
+                      ${[0.5, 1, 2, 5, 10].map((preset) => `
+                        <button class="btn btn-outline btn-sm" style="padding:3px 7px;font-size:11px" onclick="updatePosQty('${it.productId}', ${preset})">${preset}kg</button>
+                      `).join("")}
+                      <button class="btn btn-outline btn-sm" style="color:#e11d48;margin-left:auto" onclick="removePosItem('${it.productId}')">×</button>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            `}
+
+            <div class="form-group">
+              <label class="form-label">Bill Discount (%)</label>
+              <input type="number" min="0" max="50" class="input" value="${state.posDiscount}" oninput="state.posDiscount=Number(this.value||0);renderApp()" />
+            </div>
+
+            <div style="background:#f8fafc;padding:12px;border-radius:10px;margin-bottom:12px">
+              <div style="display:flex;justify-content:space-between;font-size:13px"><span>Subtotal:</span><span>${fmtINR(subtotal)}</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;color:#059669"><span>Discount:</span><span>-${fmtINR(discAmt)}</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:17px;font-weight:800;margin-top:6px;padding-top:6px;border-top:1px solid #e2e8f0">
+                <span>Grand Total:</span><span>${fmtINR(grandTotal)}</span>
+              </div>
+            </div>
+
+            <button class="btn btn-emerald" style="width:100%;padding:11px" onclick="completePosSale()" ${cartItems.length === 0 ? "disabled" : ""}>
+              Complete Sale & Deduct Stock
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPurchasesView() {
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px">
+          <div>
+            <h1>Purchases & Mandi Suppliers</h1>
+            <div class="subtitle">Record wholesale inward deliveries in kilograms and manage trusted Andhra Pradesh suppliers</div>
+          </div>
+          <button class="btn btn-primary" onclick="openPurchaseModal()">+ Record Stock Purchase (kg)</button>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card">
+            <h2 style="margin-bottom:12px">Purchase Order History</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>PO ID</th><th>Date</th><th>Supplier</th><th>Weight</th><th>Total (₹)</th><th>Status</th></tr></thead>
+                <tbody>
+                  ${state.purchases.map((po) => {
+                    const sup = state.suppliers.find((s) => s.id === po.supplierId);
+                    const totalKg = po.items.reduce((s, i) => s + Number(i.qtyKg), 0);
+                    return `
+                      <tr>
+                        <td><strong>${escapeHtml(po.id)}</strong></td>
+                        <td>${escapeHtml(po.date)}</td>
+                        <td>${escapeHtml(sup?.name || "Supplier")}</td>
+                        <td>${fmtKg(totalKg)}</td>
+                        <td><strong>${fmtINR(po.total)}</strong></td>
+                        <td>
+                          ${po.status === "Pending"
+                            ? `<button class="btn btn-emerald btn-sm" onclick="receivePendingPO('${po.id}')">Mark Received</button>`
+                            : `<span class="badge badge-emerald">Received</span>`}
+                        </td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 style="margin-bottom:12px">Registered Suppliers</h2>
+            ${state.suppliers.map((s) => `
+              <div style="padding:11px 0;border-bottom:1px solid #f1f5f9">
+                <div style="font-weight:700">${escapeHtml(s.name)}</div>
+                <div class="subtitle">${escapeHtml(s.contact)} • ${escapeHtml(s.phone)} • ${escapeHtml(s.city)} (Lead: ${s.leadDays}d)</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCopilotView() {
+      const prompts = [
+        "Which products need restocking?",
+        "Which products are not selling?",
+        "What is my total inventory value?",
+        "Which products generate the highest profit?",
+        "What products may run out next week?"
+      ];
+      return `
+        <div style="margin-bottom:20px">
+          <h1>StockMind AI Copilot</h1>
+          <div class="subtitle">Ask natural-language questions grounded directly in your live store inventory, kg weights, and ₹ margins</div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+            ${prompts.map((q) => `<button class="btn btn-outline btn-sm" onclick="askCopilot('${escapeHtml(q)}')">${escapeHtml(q)}</button>`).join("")}
+          </div>
+
+          <div class="chat-box" id="chat-box">
+            ${state.chatMessages.map((m) => `
+              <div class="msg ${m.role === "user" ? "msg-user" : "msg-ai"}">${escapeHtml(m.text)}</div>
+            `).join("")}
+          </div>
+
+          <form style="display:flex;gap:10px;margin-top:12px" onsubmit="handleChatForm(event)">
+            <input class="input" id="copilot-input" placeholder="Ask about rice stock, dead stock, daily ₹/kg prices, or profit..." />
+            <button type="submit" class="btn btn-primary">Send</button>
+          </form>
+        </div>
+      `;
+    }
+
+    function renderReportsView() {
+      const stats = computeDashboardStats();
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px">
+          <div>
+            <h1>Reports & CSV / PDF Exports</h1>
+            <div class="subtitle">Export valuation, sales, dead stock, and batch expiry audits for accounting or GST filing</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-outline" onclick="exportInventoryCSV()">Download Inventory CSV</button>
+            <button class="btn btn-navy" onclick="window.print()">Print / Save PDF Report</button>
+          </div>
+        </div>
+
+        <div class="grid grid-3" style="margin-bottom:20px">
+          <div class="kpi-card"><span class="kpi-label">Total Stock Valuation</span><div class="kpi-value">${fmtINR(stats.totalInventoryValue)}</div><div class="kpi-sub">${fmtKg(stats.totalStockKg)} across ${stats.totalProducts} SKUs</div></div>
+          <div class="kpi-card"><span class="kpi-label">30-Day Gross Revenue</span><div class="kpi-value">${fmtINR(stats.monthlyRevenue)}</div><div class="kpi-sub">Based on ${state.sales.slice(-30).length} daily ledgers</div></div>
+          <div class="kpi-card"><span class="kpi-label">30-Day Estimated Net Profit</span><div class="kpi-value" style="color:#059669">${fmtINR(stats.estimatedProfit)}</div><div class="kpi-sub">Margin: ${((stats.estimatedProfit / Math.max(1, stats.monthlyRevenue)) * 100).toFixed(1)}%</div></div>
+        </div>
+
+        <div class="card">
+          <h2 style="margin-bottom:12px">Complete Inventory Valuation & Margin Summary</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>SKU</th><th>Grocery Product</th><th>Stock (kg)</th><th>Cost/kg</th><th>Sell/kg</th><th>Margin/kg</th><th>Total Cost Value</th><th>Total Retail Value</th></tr>
+              </thead>
+              <tbody>
+                ${state.products.map((p) => `
+                  <tr>
+                    <td>${escapeHtml(p.sku)}</td>
+                    <td><strong>${escapeHtml(p.name)}</strong></td>
+                    <td>${fmtKg(p.qtyKg)}</td>
+                    <td>${fmtINR(p.costPrice)}</td>
+                    <td>${fmtINR(p.sellPrice)}</td>
+                    <td style="color:#059669;font-weight:700">${fmtINR(p.sellPrice - p.costPrice)}</td>
+                    <td>${fmtINR(p.qtyKg * p.costPrice)}</td>
+                    <td><strong>${fmtINR(p.qtyKg * p.sellPrice)}</strong></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // ACTIONS & INTERACTIVITY
+    // =========================================================================
+    function navigate(tab) {
+      state.activeTab = tab;
+      state.mobileMenuOpen = false;
+      saveState();
+      renderApp();
+    }
+
+    function switchAuthTab(mode, btn) {
+      document.querySelectorAll(".auth-tab").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("auth-extra-fields").style.display = mode === "register" ? "block" : "none";
+      document.getElementById("auth-pass-group").style.display = mode === "forgot" ? "none" : "block";
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById("auth-email")?.value;
+      const name = document.getElementById("auth-name")?.value;
+      const biz = document.getElementById("auth-biz")?.value;
+      const loc = document.getElementById("auth-loc")?.value;
+      if (email) state.user.email = email;
+      if (name) state.user.name = name;
+      if (biz) state.user.businessName = biz;
+      if (loc) state.user.location = loc;
+      state.user.loggedIn = true;
+      saveState();
+      renderApp();
+      showToast("Signed in to " + state.user.businessName);
+    }
+
+    function syncDailyMarketRates() {
+      let updated = 0;
+      state.products.forEach((p) => {
+        if (p.marketRate && p.sellPrice !== p.marketRate) {
+          p.sellPrice = p.marketRate;
+          updated++;
+        }
+      });
+      saveState();
+      renderApp();
+      showToast(updated > 0 ? `Synced ${updated} grocery prices to daily market ₹/kg rates` : "All grocery prices already match daily market rates");
+    }
+
+    function openProductModal(productId) {
+      const p = productId ? state.products.find((x) => x.id === productId) : null;
+      activeModal = `
+        <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+          <div class="modal">
+            <h2 style="margin-bottom:14px">${p ? "Edit Grocery Item" : "Add New Grocery Item"}</h2>
+            <form onsubmit="saveProductForm(event, '${p ? p.id : ""}')">
+              <div class="grid grid-2">
+                <div class="form-group"><label class="form-label">Product Name</label><input class="input" id="m-name" required value="${escapeHtml(p?.name || "")}" /></div>
+                <div class="form-group"><label class="form-label">SKU Code</label><input class="input" id="m-sku" required value="${escapeHtml(p?.sku || "GRC-NEW-" + Math.floor(Math.random()*90+10))}" /></div>
+                <div class="form-group"><label class="form-label">Category</label><input class="input" id="m-cat" required value="${escapeHtml(p?.category || "Rice & Grains")}" /></div>
+                <div class="form-group"><label class="form-label">Current Stock (kg)</label><input class="input" type="number" step="0.1" id="m-qty" required value="${p?.qtyKg ?? 50}" /></div>
+                <div class="form-group"><label class="form-label">Min Alert Level (kg)</label><input class="input" type="number" step="0.1" id="m-min" required value="${p?.minStockKg ?? 20}" /></div>
+                <div class="form-group"><label class="form-label">Wholesale Cost (₹/kg)</label><input class="input" type="number" step="0.5" id="m-cost" required value="${p?.costPrice ?? 45}" /></div>
+                <div class="form-group"><label class="form-label">Retail Selling Price (₹/kg)</label><input class="input" type="number" step="0.5" id="m-sell" required value="${p?.sellPrice ?? 55}" /></div>
+                <div class="form-group"><label class="form-label">Expiry Date</label><input class="input" type="date" id="m-exp" required value="${p?.expiryDate || addDaysISO(180)}" /></div>
+              </div>
+              <div class="form-group"><label class="form-label">Optional Product Photo URL</label><input class="input" id="m-img" placeholder="https://..." value="${escapeHtml(p?.imageUrl || "")}" /></div>
+              <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+                <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Grocery Item</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+      renderApp();
+    }
+
+    function saveProductForm(e, existingId) {
+      e.preventDefault();
+      const data = {
+        name: document.getElementById("m-name").value.trim(),
+        sku: document.getElementById("m-sku").value.trim(),
+        category: document.getElementById("m-cat").value.trim(),
+        qtyKg: Number(document.getElementById("m-qty").value),
+        minStockKg: Number(document.getElementById("m-min").value),
+        costPrice: Number(document.getElementById("m-cost").value),
+        sellPrice: Number(document.getElementById("m-sell").value),
+        marketRate: Number(document.getElementById("m-sell").value),
+        expiryDate: document.getElementById("m-exp").value,
+        imageUrl: document.getElementById("m-img").value.trim()
+      };
+
+      if (existingId) {
+        const idx = state.products.findIndex((p) => p.id === existingId);
+        if (idx >= 0) state.products[idx] = { ...state.products[idx], ...data };
+        showToast("Updated " + data.name);
+      } else {
+        state.products.unshift({
+          id: "prod-" + Date.now(),
+          barcode: "890" + Math.floor(1000000000 + Math.random() * 9000000000),
+          supplierId: state.suppliers[0].id,
+          mfgDate: addDaysISO(0),
+          emoji: "🛒",
+          bg: "#dbeafe",
+          ...data
+        });
+        showToast("Added " + data.name + " to inventory");
+      }
+      activeModal = null;
+      saveState();
+      renderApp();
+    }
+
+    function deleteProduct(id) {
+      state.products = state.products.filter((p) => p.id !== id);
+      saveState();
+      renderApp();
+      showToast("Product removed from catalog");
+    }
+
+    function applyClearanceDiscount(id, pct) {
+      const p = state.products.find((x) => x.id === id);
+      if (!p) return;
+      p.sellPrice = Math.max(p.costPrice, Math.round(p.sellPrice * (1 - pct / 100)));
+      saveState();
+      renderApp();
+      showToast(`Applied ${pct}% markdown on ${p.name} (${fmtINR(p.sellPrice)}/kg)`);
+    }
+
+    function approveReorder(productId, orderKg) {
+      const p = state.products.find((x) => x.id === productId);
+      if (!p) return;
+      p.qtyKg = Number(p.qtyKg) + Number(orderKg);
+      const poId = "PO-2026-" + Math.floor(10 + Math.random() * 89);
+      state.purchases.unshift({
+        id: poId,
+        date: addDaysISO(0),
+        supplierId: p.supplierId,
+        status: "Received",
+        items: [{ productId: p.id, name: p.name, qtyKg: orderKg, costPrice: p.costPrice }],
+        total: orderKg * p.costPrice
+      });
+      state.movements.unshift({
+        id: "MOV-" + Date.now(),
+        date: addDaysISO(0),
+        productId: p.id,
+        productName: p.name,
+        type: "Smart Reorder",
+        deltaKg: orderKg,
+        note: poId + " Approved"
+      });
+      saveState();
+      renderApp();
+      showToast(`Reordered +${fmtKg(orderKg)} of ${p.name}`);
+    }
+
+    function rejectReorder(productId) {
+      state.rejectedReorders.push(productId);
+      saveState();
+      renderApp();
+      showToast("Reorder suggestion dismissed");
+    }
+
+    function writeOffExpired(productId) {
+      const p = state.products.find((x) => x.id === productId);
+      if (!p) return;
+      const lostKg = p.qtyKg;
+      p.qtyKg = 0;
+      state.movements.unshift({
+        id: "MOV-" + Date.now(),
+        date: addDaysISO(0),
+        productId: p.id,
+        productName: p.name,
+        type: "Expiry Write-Off",
+        deltaKg: -lostKg,
+        note: "Expired batch disposed"
+      });
+      saveState();
+      renderApp();
+      showToast(`Wrote off ${fmtKg(lostKg)} expired ${p.name}`);
+    }
+
+    function addToPosCart(productId, kg) {
+      const p = state.products.find((x) => x.id === productId);
+      if (!p || p.qtyKg <= 0) return;
+      const existing = state.posCart.find((c) => c.productId === productId);
+      if (existing) {
+        existing.qtyKg = Math.min(p.qtyKg, Math.round((existing.qtyKg + kg) * 10) / 10);
+      } else {
+        state.posCart.push({ productId, qtyKg: Math.min(p.qtyKg, kg) });
+      }
+      renderApp();
+    }
+
+    function updatePosQty(productId, val) {
+      const p = state.products.find((x) => x.id === productId);
+      const item = state.posCart.find((c) => c.productId === productId);
+      if (!p || !item) return;
+      item.qtyKg = Math.max(0.1, Math.min(p.qtyKg, Number(val) || 0.1));
+      renderApp();
+    }
+
+    function removePosItem(productId) {
+      state.posCart = state.posCart.filter((c) => c.productId !== productId);
+      renderApp();
+    }
+
+    function completePosSale() {
+      const items = state.posCart.map((c) => {
+        const p = state.products.find((x) => x.id === c.productId);
+        return p ? { productId: p.id, name: p.name, qtyKg: Number(c.qtyKg), unitPrice: p.sellPrice, costPrice: p.costPrice } : null;
+      }).filter(Boolean);
+      if (items.length === 0) return;
+
+      const subtotal = items.reduce((s, it) => s + it.qtyKg * it.unitPrice, 0);
+      const total = Math.max(0, subtotal * (1 - Number(state.posDiscount || 0) / 100));
+      const invId = "INV-" + (1000 + state.sales.length + 1);
+
+      items.forEach((it) => {
+        const p = state.products.find((x) => x.id === it.productId);
+        if (p) {
+          p.qtyKg = Math.max(0, Math.round((p.qtyKg - it.qtyKg) * 100) / 100);
+          state.movements.unshift({
+            id: "MOV-" + Date.now() + Math.random(),
+            date: addDaysISO(0),
+            productId: p.id,
+            productName: p.name,
+            type: "POS Sale",
+            deltaKg: -it.qtyKg,
+            note: invId
+          });
+        }
+      });
+
+      state.sales.push({
+        id: invId,
+        date: addDaysISO(0),
+        customer: state.posCustomer || "Walk-in Customer",
+        discountPct: Number(state.posDiscount || 0),
+        subtotal,
+        total,
+        items
+      });
+
+      state.posCart = [];
+      state.posDiscount = 0;
+      saveState();
+      renderApp();
+      showToast(`Invoice ${invId} completed (${fmtINR(total)}) & stock updated`);
+    }
+
+    function openPurchaseModal() {
+      activeModal = `
+        <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+          <div class="modal">
+            <h2 style="margin-bottom:14px">Record Stock Purchase (kg)</h2>
+            <form onsubmit="submitPurchaseForm(event)">
+              <div class="form-group">
+                <label class="form-label">Select Grocery Product</label>
+                <select class="select" id="po-prod">
+                  ${state.products.map((p) => `<option value="${p.id}">${escapeHtml(p.name)} (Cost: ${fmtINR(p.costPrice)}/kg)</option>`).join("")}
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Supplier</label>
+                <select class="select" id="po-sup">
+                  ${state.suppliers.map((s) => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Purchased Weight (kg)</label>
+                <input class="input" type="number" step="0.5" min="1" id="po-kg" value="100" required />
+              </div>
+              <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+                <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Add Stock to Inventory</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+      renderApp();
+    }
+
+    function submitPurchaseForm(e) {
+      e.preventDefault();
+      const pid = document.getElementById("po-prod").value;
+      const sid = document.getElementById("po-sup").value;
+      const kg = Number(document.getElementById("po-kg").value);
+      const p = state.products.find((x) => x.id === pid);
+      if (!p) return;
+
+      p.qtyKg = Math.round((p.qtyKg + kg) * 100) / 100;
+      const poId = "PO-2026-" + Math.floor(10 + Math.random() * 89);
+      state.purchases.unshift({
+        id: poId,
+        date: addDaysISO(0),
+        supplierId: sid,
+        status: "Received",
+        items: [{ productId: p.id, name: p.name, qtyKg: kg, costPrice: p.costPrice }],
+        total: kg * p.costPrice
+      });
+      state.movements.unshift({
+        id: "MOV-" + Date.now(),
+        date: addDaysISO(0),
+        productId: p.id,
+        productName: p.name,
+        type: "Purchase",
+        deltaKg: kg,
+        note: poId
+      });
+      activeModal = null;
+      saveState();
+      renderApp();
+      showToast(`Added +${fmtKg(kg)} of ${p.name}`);
+    }
+
+    function receivePendingPO(poId) {
+      const po = state.purchases.find((x) => x.id === poId);
+      if (!po || po.status === "Received") return;
+      po.status = "Received";
+      po.items.forEach((it) => {
+        const p = state.products.find((x) => x.id === it.productId);
+        if (p) p.qtyKg += Number(it.qtyKg);
+      });
+      saveState();
+      renderApp();
+      showToast(`${poId} marked received & added to kg stock`);
+    }
+
+    function handleChatForm(e) {
+      e.preventDefault();
+      const inp = document.getElementById("copilot-input");
+      const q = inp.value.trim();
+      if (!q) return;
+      inp.value = "";
+      askCopilot(q);
+    }
+
+    function askCopilot(question) {
+      state.chatMessages.push({ role: "user", text: question });
+      const q = question.toLowerCase();
+      const stats = computeDashboardStats();
+      let reply = "";
+
+      if (q.includes("restock") || q.includes("low") || q.includes("shortage") || q.includes("next week")) {
+        const urgent = state.products.map((p) => ({ p, fc: forecastProduct(p) }))
+          .filter(({ p, fc }) => p.qtyKg <= p.minStockKg || (fc.sufficient && fc.shortageDays <= 10));
+        reply = urgent.length
+          ? "Items needing immediate restocking:\n" + urgent.map(({ p, fc }) => `• ${p.name}: ${fmtKg(p.qtyKg)} left (Est. ${fc.shortageDays ?? "N/A"} days remaining, recommend +${fmtKg(Math.max(25, fc.suggestedOrderKg))})`).join("\n")
+          : "All grocery items currently have healthy stock above their 10-day demand buffer.";
+      } else if (q.includes("not selling") || q.includes("dead") || q.includes("slow")) {
+        reply = stats.deadStock.length
+          ? "Slow-moving / Dead Stock items (30+ days without sales):\n" + stats.deadStock.map((p) => `• ${p.name}: ${fmtKg(p.qtyKg)} unsold (${fmtINR(p.qtyKg * p.costPrice)} capital tied up)`).join("\n")
+          : "No dead stock found in the last 30 days.";
+      } else if (q.includes("value") || q.includes("valuation") || q.includes("worth")) {
+        reply = `Your total inventory valuation at wholesale cost is ${fmtINR(stats.totalInventoryValue)} across ${fmtKg(stats.totalStockKg)} (${stats.totalProducts} grocery SKUs).`;
+      } else if (q.includes("profit") || q.includes("margin")) {
+        const best = [...state.products].sort((a, b) => (b.sellPrice - b.costPrice) - (a.sellPrice - a.costPrice)).slice(0, 3);
+        reply = `30-Day Estimated Net Profit is ${fmtINR(stats.estimatedProfit)} on ${fmtINR(stats.monthlyRevenue)} revenue.\nHighest ₹/kg margin items:\n` +
+          best.map((p) => `• ${p.name}: ${fmtINR(p.sellPrice - p.costPrice)}/kg margin (Sell ${fmtINR(p.sellPrice)}/kg)`).join("\n");
+      } else {
+        reply = `Live Store Snapshot:\n• Total Stock: ${fmtKg(stats.totalStockKg)} (${fmtINR(stats.totalInventoryValue)})\n• 30-Day Revenue: ${fmtINR(stats.monthlyRevenue)}\n• Low Stock Items: ${stats.lowStock.length}\n• Dead Stock Items: ${stats.deadStock.length}`;
+      }
+
+      state.chatMessages.push({ role: "ai", text: reply });
+      saveState();
+      renderApp();
+      const box = document.getElementById("chat-box");
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+
+    function exportInventoryCSV() {
+      const headers = ["SKU", "Product Name", "Category", "Stock (kg)", "Min Stock (kg)", "Wholesale Cost (INR/kg)", "Selling Price (INR/kg)", "Expiry Date"];
+      const rows = state.products.map((p) => [p.sku, `"${p.name}"`, `"${p.category}"`, p.qtyKg, p.minStockKg, p.costPrice, p.sellPrice, p.expiryDate].join(","));
+      const csv = [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "StockMind_AI_Inventory_INR_KG.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Downloaded StockMind_AI_Inventory_INR_KG.csv");
+    }
+
+    function closeModal() {
+      activeModal = null;
+      renderApp();
+    }
+
+    // =========================================================================
+    // MAIN APP SHELL RENDERER
+    // =========================================================================
+    const NAV_ITEMS = [
+      { id: "dashboard", label: "Main Dashboard", icon: ICONS.dash },
+      { id: "inventory", label: "Smart Inventory (kg)", icon: ICONS.box },
+      { id: "forecast", label: "AI Demand Forecast", icon: ICONS.trend },
+      { id: "deadstock", label: "Dead Stock Intel", icon: ICONS.alert },
+      { id: "profit", label: "Profit Predictor (₹)", icon: ICONS.rupee },
+      { id: "simulator", label: "What-If Simulator", icon: ICONS.sliders },
+      { id: "reorders", label: "Smart Reorders", icon: ICONS.refresh },
+      { id: "expiry", label: "Expiry Manager", icon: ICONS.clock },
+      { id: "sales", label: "Sales & POS Billing", icon: ICONS.cart },
+      { id: "purchases", label: "Purchases & Suppliers", icon: ICONS.truck },
+      { id: "copilot", label: "StockMind AI Copilot", icon: ICONS.bot },
+      { id: "reports", label: "Reports & Exports", icon: ICONS.file }
+    ];
+
+    function renderApp() {
+      const root = document.getElementById("root");
+      if (!state.user.loggedIn) {
+        root.innerHTML = renderAuthView();
+        return;
+      }
+
+      const stats = computeDashboardStats();
+      const alertCount = stats.lowStock.length + stats.expired.length + stats.deadStock.length;
+
+      let pageHTML = "";
+      switch (state.activeTab) {
+        case "inventory": pageHTML = renderInventoryView(); break;
+        case "forecast": pageHTML = renderForecastView(); break;
+        case "deadstock": pageHTML = renderDeadStockView(); break;
+        case "profit": pageHTML = renderProfitView(); break;
+        case "simulator": pageHTML = renderSimulatorView(); break;
+        case "reorders": pageHTML = renderReordersView(); break;
+        case "expiry": pageHTML = renderExpiryView(); break;
+        case "sales": pageHTML = renderSalesView(); break;
+        case "purchases": pageHTML = renderPurchasesView(); break;
+        case "copilot": pageHTML = renderCopilotView(); break;
+        case "reports": pageHTML = renderReportsView(); break;
+        default: pageHTML = renderDashboardView();
+      }
+
+      root.innerHTML = `
+        <div class="app-shell">
+          <aside class="sidebar ${state.sidebarCollapsed ? "collapsed" : ""} ${state.mobileMenuOpen ? "mobile-open" : ""}">
+            <div class="sidebar-header">
+              <div class="sidebar-brand">
+                <div class="brand-icon" style="width:36px;height:36px">${ICONS.box}</div>
+                <div class="brand-text">
+                  <div style="font-weight:800;font-size:15px">StockMind AI</div>
+                  <div style="font-size:11px;color:#94a3b8">INR (₹) • Kilograms (kg)</div>
+                </div>
+              </div>
+              <button class="btn btn-icon" style="background:rgba(255,255,255,0.08);color:#fff" onclick="state.sidebarCollapsed=!state.sidebarCollapsed;renderApp()" title="Collapse Sidebar">
+                ${ICONS.menu}
+              </button>
+            </div>
+            <nav class="nav-list">
+              ${NAV_ITEMS.map((item) => `
+                <button class="nav-item ${state.activeTab === item.id ? "active" : ""}" onclick="navigate('${item.id}')">
+                  ${item.icon}
+                  <span class="nav-label">${item.label}</span>
+                </button>
+              `).join("")}
+            </nav>
+            <div class="sidebar-footer">
+              <div class="sidebar-footer-info" style="overflow:hidden">
+                <div style="font-size:12.5px;font-weight:700;white-space:nowrap;text-overflow:ellipsis;overflow:hidden">${escapeHtml(state.user.name)}</div>
+                <div style="font-size:11px;color:#94a3b8">Store Owner</div>
+              </div>
+              <button class="btn btn-sm" style="background:rgba(255,255,255,0.1);color:#fff" onclick="state.user.loggedIn=false;saveState();renderApp()">Logout</button>
+            </div>
+          </aside>
+
+          <div class="main-area">
+            <header class="topbar">
+              <div style="display:flex;align-items:center;gap:10px">
+                <button class="btn btn-outline btn-icon" onclick="state.mobileMenuOpen=!state.mobileMenuOpen;renderApp()">${ICONS.menu}</button>
+                <span style="font-weight:700;color:#0b1630">${escapeHtml(state.user.businessName)}</span>
+                <span class="badge badge-blue">₹ INR • kg</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <button class="btn btn-outline btn-sm" onclick="navigate('reorders')">
+                  ${ICONS.bell}
+                  <span>${alertCount} Alerts</span>
+                </button>
+                <button class="btn btn-primary btn-sm" onclick="navigate('copilot')">Ask AI Copilot</button>
+              </div>
+            </header>
+            <main class="content">${pageHTML}</main>
+          </div>
+        </div>
+        ${activeModal || ""}
+      `;
+    }
+
+    renderApp();
+  </script>
+</body>
+</html>
